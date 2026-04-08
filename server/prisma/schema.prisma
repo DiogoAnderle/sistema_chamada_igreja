@@ -20,7 +20,6 @@ model Professor {
 model Crianca {
   id        Int       @id @default(autoincrement())
   nome      String
-  sala      String
   createdAt DateTime  @default(now())
 
   chamadas  Chamada[]
@@ -30,10 +29,9 @@ model Chamada {
   id           Int       @id @default(autoincrement())
   createdAt    DateTime  @default(now())
 
-  // 🔗 relacionamento
   criancaId    Int
   professorId  Int
 
-  crianca      Crianca   @relation(fields: [criancaId], references: [id])
-  professor    Professor @relation(fields: [professorId], references: [id])
+  crianca      Crianca   @relation(fields: [criancaId], references: [id], onDelete: Cascade)
+  professor    Professor @relation(fields: [professorId], references: [id], onDelete: Cascade)
 }

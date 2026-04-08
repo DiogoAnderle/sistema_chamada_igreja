@@ -19,6 +19,7 @@ app.set("io", io);
 app.use("/auth", require("./routes/auth"));
 app.use("/criancas", require("./routes/crianca"));
 app.use("/chamada", require("./routes/chamada"));
+app.use("/professores", require("./routes/professores"));
 
 io.on("connection", () => {
   console.log("Cliente conectado");
