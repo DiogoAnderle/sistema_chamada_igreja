@@ -27,3 +27,13 @@ node_modules/
 dist/
 build/
 .env
+
+# banco de dados
+prisma/dev.db
+*.db
+
+# opcional (se não quiser versionar migrations)
+# prisma/migrations
+
+# prisma cache
+.prisma

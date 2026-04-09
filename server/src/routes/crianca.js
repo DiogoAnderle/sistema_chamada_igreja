@@ -13,10 +13,10 @@ router.get("/", async (req, res) => {
 
 // CRIAR
 router.post("/", async (req, res) => {
-  const { nome, sala } = req.body;
+  const { nome } = req.body;
 
   const nova = await prisma.crianca.create({
-    data: { nome, sala }
+    data: { nome }
   });
 
   res.json(nova);
@@ -25,11 +25,11 @@ router.post("/", async (req, res) => {
 // EDITAR
 router.put("/:id", async (req, res) => {
   const { id } = req.params;
-  const { nome, sala } = req.body;
+  const { nome } = req.body;
 
   const updated = await prisma.crianca.update({
     where: { id: Number(id) },
-    data: { nome, sala }
+    data: { nome }
   });
 
   res.json(updated);

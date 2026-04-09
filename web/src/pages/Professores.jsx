@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
+import Toast from "../components/Toast";
+import ConfirmModal from "../components/ConfirmModal";
 
 export default function Professores() {
   const [lista, setLista] = useState([]);
@@ -9,6 +11,10 @@ export default function Professores() {
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+
+  const [toast, setToast] = useState(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState(null);
 
   const carregar = async () => {
     const res = await api.get("/professores");
@@ -57,9 +63,25 @@ export default function Professores() {
     carregar();
   };
 
-  const deletar = async (id) => {
-    await api.delete(`/professores/${id}`);
-    carregar();
+  const abrirConfirmacao = (id) => {
+    setSelectedId(id);
+    setConfirmOpen(true);
+  };
+
+  const confirmarExclusao = async () => {
+    try {
+      await api.delete(`/professores/${selectedId}`);
+
+      setToast({ message: "Professor excluído com sucesso", type: "success" });
+      carregar();
+    } catch (err) {
+      setToast({
+        message: err.response?.data?.erro || "Erro ao excluir",
+        type: "error",
+      });
+    }
+
+    setConfirmOpen(false);
   };
 
   return (
@@ -75,7 +97,6 @@ export default function Professores() {
           Novo Professor
         </button>
       </div>
-
       {/* 📱 MOBILE */}
       <div className="grid gap-3 md:hidden">
         {lista.map((p) => (
@@ -86,14 +107,14 @@ export default function Professores() {
             <div className="flex gap-2 mt-3">
               <button
                 onClick={() => editar(p)}
-                className="bg-yellow-500 text-white px-3 py-2 rounded w-full"
+                className="bg-yellow-500 text-white px-3 py-2 rounded w-[50%]"
               >
                 Editar
               </button>
 
               <button
-                onClick={() => deletar(p.id)}
-                className="bg-red-600 text-white px-3 py-2 rounded w-full"
+                onClick={() => abrirConfirmacao(p.id)}
+                className="bg-red-500 text-white px-3 py-2 rounded w-[50%]"
               >
                 Excluir
               </button>
@@ -101,7 +122,6 @@ export default function Professores() {
           </div>
         ))}
       </div>
-
       {/* 💻 DESKTOP */}
       <div className="hidden md:block bg-white rounded shadow overflow-x-auto">
         <table className="w-full">
@@ -137,7 +157,19 @@ export default function Professores() {
           </tbody>
         </table>
       </div>
-
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
+      <ConfirmModal
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={confirmarExclusao}
+        text="Tem certeza que deseja excluir este professor?"
+      />
       {/* 📦 MODAL */}
       {modal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">

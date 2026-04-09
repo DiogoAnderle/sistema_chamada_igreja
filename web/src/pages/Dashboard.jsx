@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
+import Toast from "../components/Toast";
+import ConfirmModal from "../components/ConfirmModal";
 
 export default function Dashboard() {
   const [criancas, setCriancas] = useState([]);
   const [nome, setNome] = useState("");
   const [sala, setSala] = useState("");
+
+  const [toast, setToast] = useState(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState(null);
 
   const carregar = async () => {
     const res = await api.get("/criancas");
@@ -18,15 +24,27 @@ export default function Dashboard() {
   const criar = async () => {
     if (!nome) return;
 
-    await api.post("/criancas", { nome, sala });
+    await api.post("/criancas", { nome });
     setNome("");
-    setSala("");
     carregar();
   };
 
-  const deletar = async (id) => {
-    await api.delete(`/criancas/${id}`);
-    carregar();
+  const abrirConfirmacao = (id) => {
+    setSelectedId(id);
+    setConfirmOpen(true);
+  };
+
+  const confirmarExclusao = async () => {
+    try {
+      await api.delete(`/criancas/${selectedId}`);
+
+      setToast({ message: "Criança excluída", type: "success" });
+      carregar();
+    } catch {
+      setToast({ message: "Erro ao excluir", type: "error" });
+    }
+
+    setConfirmOpen(false);
   };
 
   const chamar = async (id) => {
@@ -46,7 +64,6 @@ export default function Dashboard() {
       {/* FORM RESPONSIVO */}
       <div className="bg-white p-4 rounded shadow">
         <div className="flex flex-col md:flex-row gap-3">
-          
           <input
             placeholder="Nome da criança"
             value={nome}
@@ -75,17 +92,17 @@ export default function Dashboard() {
               <p className="text-sm text-gray-500">{c.sala}</p>
             </div>
 
-            <div className="flex flex-col md:flex-row gap-2">
+            <div className="flex flex-row md:flex-row gap-2">
               <button
                 onClick={() => chamar(c.id)}
-                className="bg-blue-600 text-white px-3 py-2 rounded w-full md:w-auto"
+                className="bg-blue-600 text-white px-3 py-2 rounded w-[50%] md:w-auto"
               >
                 Chamar
               </button>
 
               <button
-                onClick={() => deletar(c.id)}
-                className="bg-red-600 text-white px-3 py-2 rounded w-full md:w-auto"
+                onClick={() => abrirConfirmacao(c.id)}
+                className="bg-red-600 text-white px-3 py-2 rounded w-[50%] md:w-auto"
               >
                 Excluir
               </button>
@@ -93,6 +110,20 @@ export default function Dashboard() {
           </div>
         ))}
       </div>
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
+
+      <ConfirmModal
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={confirmarExclusao}
+        text="Tem certeza que deseja excluir este professor?"
+      />
     </div>
   );
-} 
+}

@@ -2,6 +2,9 @@ const express = require("express");
 const router = express.Router();
 const prisma = require("../prisma");
 const bcrypt = require("bcrypt");
+const auth = require("../middleware/auth");
+
+router.use(auth);
 
 // LISTAR
 router.get("/", async (req, res) => {
@@ -65,6 +68,12 @@ router.put("/:id", async (req, res) => {
 // DELETAR
 router.delete("/:id", async (req, res) => {
   const { id } = req.params;
+
+  if (Number(id) === req.userId) {
+    return res.status(400).json({
+      erro: "Você não pode excluir seu próprio usuário"
+    });
+  }
 
   await prisma.professor.delete({
     where: { id: Number(id) }
