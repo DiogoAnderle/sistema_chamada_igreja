@@ -3,16 +3,20 @@ const router = express.Router();
 const prisma = require("../prisma");
 const bcrypt = require("bcrypt");
 const auth = require("../middleware/auth");
+const verificarPermissao = require("../middleware/verificarPermissao");
 
 router.use(auth);
 
 // LISTAR
-router.get("/", async (req, res) => {
-  const data = await prisma.professor.findMany({
+router.get("/", verificarPermissao("usuarios.visualizar"), async (req, res) => {
+  const data = await prisma.usuario.findMany({
     select: {
       id: true,
       nome: true,
-      email: true
+      email: true,
+      role: {
+        select: { nome: true },
+      },
     }
   });
 
@@ -20,7 +24,7 @@ router.get("/", async (req, res) => {
 });
 
 // CRIAR
-router.post("/", async (req, res) => {
+router.post("/", verificarPermissao("professores.criar"), async (req, res) => {
   try {
     const { nome, email, senha } = req.body;
 
@@ -30,8 +34,18 @@ router.post("/", async (req, res) => {
 
     const senhaHash = await bcrypt.hash(senha, 10);
 
-    const user = await prisma.professor.create({
-      data: { nome, email, senha: senhaHash }
+    const professorRole = await prisma.role.findUnique({
+      where: { nome: "PROFESSOR" },
+    });
+
+    const user = await prisma.usuario.create({
+      data: {
+        nome,
+        email,
+        senha: senhaHash,
+        roleId: professorRole?.id,
+      },
+      select: { id: true, nome: true, email: true, role: true },
     });
 
     res.json(user);
@@ -42,7 +56,7 @@ router.post("/", async (req, res) => {
 });
 
 // 🔥 EDITAR (FALTAVA ISSO)
-router.put("/:id", async (req, res) => {
+router.put("/:id", verificarPermissao("professores.editar"), async (req, res) => {
   try {
     const { id } = req.params;
     const { nome, email, senha } = req.body;
@@ -53,7 +67,7 @@ router.put("/:id", async (req, res) => {
       data.senha = await bcrypt.hash(senha, 10);
     }
 
-    const user = await prisma.professor.update({
+    const user = await prisma.usuario.update({
       where: { id: Number(id) },
       data
     });
@@ -66,7 +80,7 @@ router.put("/:id", async (req, res) => {
 });
 
 // DELETAR
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", verificarPermissao("professores.excluir"), async (req, res) => {
   const { id } = req.params;
 
   if (Number(id) === req.userId) {
@@ -75,7 +89,7 @@ router.delete("/:id", async (req, res) => {
     });
   }
 
-  await prisma.professor.delete({
+  await prisma.usuario.delete({
     where: { id: Number(id) }
   });
 

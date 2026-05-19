@@ -7,14 +7,63 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Professor {
+model Usuario {
   id        Int       @id @default(autoincrement())
   nome      String
   email     String    @unique
   senha     String
   createdAt DateTime  @default(now())
+  roleId    Int?
 
+  role      Role?     @relation(fields: [roleId], references: [id], onDelete: SetNull)
   chamadas  Chamada[]
+  permissoes UsuarioPermissao[]
+
+  @@map("Professor")
+}
+
+model Role {
+  id          Int       @id @default(autoincrement())
+  nome        String    @unique
+  descricao   String?
+  createdAt   DateTime  @default(now())
+
+  usuarios    Usuario[]
+  permissoes  RolePermissao[]
+}
+
+model Permissao {
+  id          Int       @id @default(autoincrement())
+  chave       String    @unique
+  descricao   String?
+  categoria   String?
+  createdAt   DateTime  @default(now())
+
+  roles       RolePermissao[]
+  usuarios    UsuarioPermissao[]
+}
+
+model RolePermissao {
+  id          Int       @id @default(autoincrement())
+  roleId      Int
+  permissaoId Int
+
+  role        Role      @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permissao   Permissao @relation(fields: [permissaoId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissaoId])
+}
+
+model UsuarioPermissao {
+  id          Int       @id @default(autoincrement())
+  usuarioId   Int
+  permissaoId Int
+  permitido   Boolean   @default(true)
+
+  usuario     Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  permissao   Permissao @relation(fields: [permissaoId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, permissaoId])
 }
 
 model Crianca {
@@ -33,5 +82,5 @@ model Chamada {
   professorId  Int
 
   crianca      Crianca   @relation(fields: [criancaId], references: [id], onDelete: Cascade)
-  professor    Professor @relation(fields: [professorId], references: [id], onDelete: Cascade)
+  professor    Usuario @relation(fields: [professorId], references: [id], onDelete: Cascade)
 }

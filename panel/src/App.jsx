@@ -7,10 +7,8 @@ export default function App() {
   const [chamada, setChamada] = useState(null);
 
   useEffect(() => {
-    socket.on("nova_chamada", (data) => {
-      console.log("🔥 CHAMADA RECEBIDA:", data);
-
-      // ✅ ESSENCIAL
+    const receberChamada = (data) => {
+      console.log("CHAMADA RECEBIDA:", data);
       setChamada(data);
 
       if (window.electronAPI) {
@@ -26,22 +24,29 @@ export default function App() {
         if (window.electronAPI?.fecharTela) {
           window.electronAPI.fecharTela();
         }
-      }, 10000);
-    });
+      }, 15000);
+    };
+
+    socket.on("nova_chamada", receberChamada);
+
+    return () => {
+      socket.off("nova_chamada", receberChamada);
+    };
   }, []);
 
-  // 💤 tela de espera
   if (!chamada) {
     return (
       <div
         style={{
-          background: "#000",
+          background: "#111827",
           color: "#fff",
-          height: "100vh",
+          height: "100%",
+          width: "100%",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          fontSize: "40px",
+          fontSize: "20px",
+          fontWeight: 700,
         }}
       >
         Aguardando chamadas...
@@ -49,27 +54,39 @@ export default function App() {
     );
   }
 
-  // 🚨 tela de alerta
   return (
     <div
       style={{
         background: "#b91c1c",
         color: "#fff",
-        height: "100vh",
+        height: "100%",
+        width: "100%",
         display: "flex",
-        flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
+        gap: "20px",
+        padding: "0 28px",
+        boxSizing: "border-box",
+        fontFamily: "Arial, sans-serif",
+        overflow: "hidden",
+        whiteSpace: "nowrap",
+        lineHeight: 1,
+        minWidth: 0,
       }}
     >
-      <h1 style={{ fontSize: "100px" }}>ATENÇÃO</h1>
-
-      <h2 style={{ fontSize: "60px", marginTop: "20px" }}>Responsável por</h2>
-
-      <h3 style={{ fontSize: "80px", marginTop: "20px" }}>{chamada.nome}</h3>
-
-      <h4 style={{ fontSize: "60px", marginTop: "20px" }}> Comparecer ao Ministério {chamada.sala}
-      </h4>
+      <strong style={{ fontSize: "38px", flex: "0 0 auto" }}>ATENÇÃO</strong>
+      <span style={{ fontSize: "24px", flex: "0 0 auto" }}>Responsável por</span>
+      <strong
+        style={{
+          fontSize: "44px",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          minWidth: 0,
+        }}
+      >
+        {chamada.nome}
+      </strong>
+      <span style={{ fontSize: "24px", flex: "0 0 auto" }}>comparecer ao Ministério</span>
     </div>
   );
 }

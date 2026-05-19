@@ -4,7 +4,7 @@ export default function Sidebar() {
   const location = useLocation();
 
   const menu = [
-    { name: "Dashboard", path: "/dashboard" },
+    { name: "Home", path: "/home" },
     { name: "Professores", path: "/professores" },
   ];
 

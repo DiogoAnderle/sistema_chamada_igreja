@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
-
-const API = "http://192.168.0.124:3000";
+import api from "../services/api";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -15,21 +13,22 @@ export default function Login() {
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (token) {
-      navigate("/dashboard");
+      navigate("/home");
     }
   }, []);
 
   const entrar = async () => {
     try {
-      const res = await axios.post(`${API}/auth/login`, {
+      const res = await api.post("/auth/login", {
         email,
         senha,
       });
 
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("nome", res.data.nome);
+      localStorage.setItem("usuario", JSON.stringify(res.data.usuario));
 
-      navigate("/dashboard");
+      navigate("/home");
     } catch {
       setErro("Email ou senha inválidos");
     }

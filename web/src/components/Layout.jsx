@@ -24,8 +24,8 @@ export default function Layout() {
         <h2 className="text-xl font-bold mb-6">Sistema</h2>
 
         <nav className="flex flex-col gap-2">
-          <Link to="/dashboard" className="p-2 rounded hover:bg-gray-200">
-            Dashboard
+          <Link to="/home" className="p-2 rounded hover:bg-gray-200">
+            Home
           </Link>
 
           <Link to="/professores" className="p-2 rounded hover:bg-gray-200">

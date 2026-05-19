@@ -2,17 +2,18 @@ const express = require("express");
 const router = express.Router();
 const prisma = require("../prisma");
 const auth = require("../middleware/auth");
+const verificarPermissao = require("../middleware/verificarPermissao");
 
 router.use(auth);
 
 // LISTAR
-router.get("/", async (req, res) => {
+router.get("/", verificarPermissao("criancas.visualizar"), async (req, res) => {
   const data = await prisma.crianca.findMany();
   res.json(data);
 });
 
 // CRIAR
-router.post("/", async (req, res) => {
+router.post("/", verificarPermissao("criancas.criar"), async (req, res) => {
   const { nome } = req.body;
 
   const nova = await prisma.crianca.create({
@@ -23,7 +24,7 @@ router.post("/", async (req, res) => {
 });
 
 // EDITAR
-router.put("/:id", async (req, res) => {
+router.put("/:id", verificarPermissao("criancas.editar"), async (req, res) => {
   const { id } = req.params;
   const { nome } = req.body;
 
@@ -36,7 +37,7 @@ router.put("/:id", async (req, res) => {
 });
 
 // DELETAR
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", verificarPermissao("criancas.excluir"), async (req, res) => {
   const { id } = req.params;
 
   await prisma.crianca.delete({
