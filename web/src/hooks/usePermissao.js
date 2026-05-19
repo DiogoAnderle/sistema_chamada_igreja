@@ -17,7 +17,6 @@ export function usePermissao() {
     let ativo = true;
 
     if (!localStorage.getItem("token")) {
-      setLoading(false);
       return;
     }
 

@@ -38,7 +38,7 @@ function createWindow() {
   });
 
   posicionarBanner();
-  win.loadURL("http://192.168.0.124:5174");
+  win.loadURL("http://localhost:5176");
 }
 
 app.whenReady().then(createWindow);

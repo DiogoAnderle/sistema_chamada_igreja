@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
+import PWAInstallPrompt from "../components/PWAInstallPrompt";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -15,7 +16,7 @@ export default function Login() {
     if (token) {
       navigate("/home");
     }
-  }, []);
+  }, [navigate]);
 
   const entrar = async () => {
     try {
@@ -67,6 +68,7 @@ export default function Login() {
           Entrar
         </button>
       </div>
+      <PWAInstallPrompt />
     </div>
   );
 }

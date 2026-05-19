@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { usePermissao } from "./hooks/usePermissao";
+import PWAInstallPrompt from "./components/PWAInstallPrompt";
 
 export default function App() {
   const navigate = useNavigate();
@@ -122,6 +123,8 @@ export default function App() {
       <div className="p-6">
         <Outlet />
       </div>
+
+      <PWAInstallPrompt />
     </div>
   );
 }
