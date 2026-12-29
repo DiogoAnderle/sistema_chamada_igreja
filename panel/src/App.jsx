@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
 
-const socket = io("http://192.168.0.124:3000");
+const socket = io("http://192.168.3.21:3000");
 
 export default function App() {
   const [chamada, setChamada] = useState(null);

@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://192.168.0.124:3000",
+  baseURL: import.meta.env.VITE_API_URL || "http://192.168.3.21:3000",
 });
 
 api.interceptors.request.use((config) => {
